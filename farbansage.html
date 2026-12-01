@@ -1,0 +1,500 @@
+<title>LG OeMF | Color Dash</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: settings sheet with a sticky translucent Start bar; while running, the color stage grows out of the Start button and fills the screen. */
+:root {
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --fill: rgba(118, 118, 128, 0.12);
+  --thumb: #ffffff;
+  --fg: #1c1c1e;
+  --muted: #6c6c70;
+  --line: rgba(60, 60, 67, 0.18);
+  --bar: rgba(242, 242, 247, 0.72);
+  --rot: #e5372b;
+  --gelb: #f7c600;
+  --gruen: #1e9e4f;
+  --blau: #1c62d9;
+  --go: #1e9e4f;
+  --warn-bg: #fff4d6;
+  --warn-fg: #6b4e00;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000; --surface: #1c1c1e; --fill: rgba(118, 118, 128, 0.24); --thumb: #636366;
+    --fg: #f2f2f7; --muted: #98989f; --line: rgba(84, 84, 88, 0.6); --bar: rgba(0, 0, 0, 0.7);
+    --warn-bg: #3a2f0b; --warn-fg: #ffd970; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #000000; --surface: #1c1c1e; --fill: rgba(118, 118, 128, 0.24); --thumb: #636366;
+  --fg: #f2f2f7; --muted: #98989f; --line: rgba(84, 84, 88, 0.6); --bar: rgba(0, 0, 0, 0.7);
+  --warn-bg: #3a2f0b; --warn-fg: #ffd970; color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font: 100%/1.45 var(--font);
+  margin: 0; -webkit-tap-highlight-color: transparent;
+}
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.app { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; padding-block: 20px 24px; }
+h1 { font: 800 2.125rem/1.1 var(--font-display); letter-spacing: -0.022em; margin: 0; }
+.eyebrow { font: 700 0.8rem/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.lead { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+/* Color chips: tap to hear the color. Shapes keep red and green apart beyond hue. */
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.chip { font: 600 0.85rem/1 var(--font); border: 0; border-radius: 14px; padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; cursor: pointer; transition: transform 100ms ease-out, filter 100ms; }
+.chip:active { transform: scale(0.95); filter: brightness(0.9); }
+.chip svg { width: 22px; height: 22px; }
+.chip.c-gelb { color: #2a2200; }
+.c-rot { background: var(--rot); } .c-gelb { background: var(--gelb); } .c-gruen { background: var(--gruen); } .c-blau { background: var(--blau); }
+
+.group { display: flex; flex-direction: column; gap: 8px; }
+.label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding-left: 4px; }
+
+/* Segmented control with a sliding thumb */
+.seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--fill); border-radius: 12px; padding: 3px; }
+.seg .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); transform: translateX(calc(var(--i) * 100%)); background: var(--thumb); border-radius: 9px; box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 1px 1px rgba(0,0,0,0.04); transition: transform 380ms var(--spring); }
+.seg button { position: relative; z-index: 1; font: inherit; border: 0; background: none; color: var(--fg); padding: 9px 4px; border-radius: 9px; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.2; transition: transform 100ms ease-out; touch-action: manipulation; }
+.seg button:active { transform: scale(0.96); }
+.seg button strong { font-weight: 600; font-size: 0.95rem; }
+.seg button span { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Inset grouped list for switches */
+.list { background: var(--surface); border-radius: 12px; overflow: hidden; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+.row + .row { border-top: 0.5px solid var(--line); }
+.row div { min-width: 0; }
+.row small { display: block; color: var(--muted); font-size: 0.8rem; }
+.switch { appearance: none; -webkit-appearance: none; flex: none; width: 51px; height: 31px; border-radius: 16px; background: var(--fill); position: relative; cursor: pointer; transition: background 200ms ease; margin: 0; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.1); transition: transform 300ms var(--spring); }
+.switch:checked { background: var(--go); }
+.switch:checked::after { transform: translateX(20px); }
+
+.hint { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--warn-bg); color: var(--warn-fg); font-size: 0.9rem; }
+.dock .hint { max-width: 520px; margin: 0 auto 10px; box-sizing: border-box; }
+.note { margin: 0; color: var(--muted); font-size: 0.85rem; padding-left: 4px; }
+.last { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface); font-variant-numeric: tabular-nums; }
+.last strong { font-weight: 600; }
+
+/* Sticky translucent action bar */
+.dock { position: sticky; bottom: 0; z-index: 5; background: var(--bar); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); padding-top: 12px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+.actions { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.btn { font: 600 1.05rem/1 var(--font); border: 0; border-radius: 14px; padding: 17px 12px; cursor: pointer; transition: transform 100ms ease-out, filter 100ms; touch-action: manipulation; }
+.btn:active { transform: scale(0.97); filter: brightness(0.92); }
+.btn.secondary { background: var(--fill); color: var(--fg); }
+.btn.primary { background: var(--go); color: #fff; font-size: 1.2rem; }
+
+button:focus-visible, .switch:focus-visible { outline: 3px solid var(--blau); outline-offset: 2px; }
+
+/* Stage: the running view */
+.stage {
+  position: fixed; inset: 0; z-index: 20; background: #2c2c2e; color: #fff;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) max(18px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px) max(18px, env(safe-area-inset-left, 0px));
+  clip-path: circle(0px at var(--ox, 50%) var(--oy, 90%));
+  transition: clip-path 520ms var(--spring), background-color 140ms ease-out;
+  user-select: none; -webkit-user-select: none;
+}
+.stage.open { clip-path: circle(150vmax at var(--ox, 50%) var(--oy, 90%)); }
+.stage[data-c="rot"] { background: var(--rot); }
+.stage[data-c="gelb"] { background: var(--gelb); color: #2a2200; }
+.stage[data-c="gruen"] { background: var(--gruen); }
+.stage[data-c="blau"] { background: var(--blau); }
+.top { width: 100%; display: flex; justify-content: space-between; gap: 12px; font: 600 1rem/1.2 var(--font); font-variant-numeric: tabular-nums; }
+.top span { opacity: 0.9; }
+.badge { font: 600 0.85rem/1.2 var(--font); padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,0.28); color: #fff; text-align: center; max-width: 100%; }
+.center { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.shape svg { width: clamp(64px, 18vmin, 120px); height: clamp(64px, 18vmin, 120px); }
+.word { font: 900 clamp(3.5rem, 20vmin, 9rem)/1 var(--font-display); letter-spacing: -0.03em; text-transform: uppercase; }
+.word.hit { animation: hit 300ms var(--spring); }
+@keyframes hit { from { transform: scale(0.9); opacity: 0.6; } to { transform: scale(1); opacity: 1; } }
+.bottom { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.track { width: 100%; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.25); overflow: hidden; }
+.stage[data-c="gelb"] .track { background: rgba(0,0,0,0.15); }
+.track i { display: block; height: 100%; width: 100%; background: currentColor; transform-origin: left; transform: scaleX(0); }
+.stop { position: relative; overflow: hidden; font: 700 1.1rem/1 var(--font); color: #1c1c1e; padding: 18px 44px; border-radius: 999px; border: 0; background: #ffffff; box-shadow: 0 0 0 2px rgba(0,0,0,0.85), 0 6px 18px rgba(0,0,0,0.25); cursor: pointer; transition: transform 100ms ease-out; touch-action: none; -webkit-touch-callout: none; }
+.stop::before { content: ""; position: absolute; inset: 0; background: #1c1c1e; opacity: 0.18; transform: scaleX(0); transform-origin: left; }
+.stop.holding { transform: scale(0.96); }
+.stop.holding::before { transform: scaleX(1); transition: transform 600ms linear; }
+.stop span { position: relative; }
+.stopnote { font-size: 0.85rem; opacity: 0.85; min-height: 1.2em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .seg .thumb, .switch::after { transition: none; }
+  .stage { clip-path: none; opacity: 0; transition: opacity 200ms ease; pointer-events: none; }
+  .stage.open { clip-path: none; opacity: 1; pointer-events: auto; }
+  .word.hit { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .stop, .dock { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .dock { background: var(--bg); }
+}
+</style>
+
+<div class="wrap">
+<div class="app" id="app">
+  <header>
+    <div class="eyebrow">LG OeMF</div>
+    <h1>Color Dash</h1>
+    <p class="lead">Eine Stimme ruft zufällig eine der vier Farben. Lauf zur passenden Markierung.</p>
+  </header>
+
+  <p class="last" id="last" hidden></p>
+
+  <div class="chips" role="group" aria-label="Farben anhören">
+    <button class="chip c-rot" data-i="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>Rot</button>
+    <button class="chip c-gelb" data-i="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1z" fill="currentColor"/></svg>Gelb</button>
+    <button class="chip c-gruen" data-i="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2" fill="currentColor"/></svg>Grün</button>
+    <button class="chip c-blau" data-i="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 23 12 12 23 1 12z" fill="currentColor"/></svg>Blau</button>
+  </div>
+
+  <div class="group">
+    <div class="label" id="l-level">Schwierigkeit</div>
+    <div class="seg" id="seg-level" role="radiogroup" aria-labelledby="l-level" style="--n:3;--i:0">
+      <i class="thumb"></i>
+      <button id="lv-9" role="radio" data-v="9"><strong>Leicht</strong><span>alle 9 s</span></button>
+      <button id="lv-6" role="radio" data-v="6"><strong>Mittel</strong><span>alle 6 s</span></button>
+      <button id="lv-3" role="radio" data-v="3"><strong>Schwer</strong><span>alle 3 s</span></button>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="label" id="l-dur">Dauer</div>
+    <div class="seg" id="seg-dur" role="radiogroup" aria-labelledby="l-dur" style="--n:4;--i:0">
+      <i class="thumb"></i>
+      <button id="du-0" role="radio" data-v="0"><strong>Endlos</strong></button>
+      <button id="du-60" role="radio" data-v="60"><strong>1 Min</strong></button>
+      <button id="du-120" role="radio" data-v="120"><strong>2 Min</strong></button>
+      <button id="du-300" role="radio" data-v="300"><strong>5 Min</strong></button>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="label" id="l-lead">Vorlauf bis zur ersten Farbe</div>
+    <div class="seg" id="seg-lead" role="radiogroup" aria-labelledby="l-lead" style="--n:3;--i:1">
+      <i class="thumb"></i>
+      <button id="vl-3" role="radio" data-v="3"><strong>3 s</strong></button>
+      <button id="vl-5" role="radio" data-v="5"><strong>5 s</strong></button>
+      <button id="vl-10" role="radio" data-v="10"><strong>10 s</strong></button>
+    </div>
+  </div>
+
+  <div class="list">
+    <label class="row" for="opt-norepeat">
+      <div>Keine Farbe zweimal hintereinander<small>Aus: reiner Zufall, dieselbe Farbe kann direkt wiederkommen</small></div>
+      <input type="checkbox" class="switch" id="opt-norepeat" checked>
+    </label>
+    <label class="row" for="opt-jitter">
+      <div>Unregelmäßiger Takt<small>Abstand schwankt um ±25 %, damit du nicht mitzählst</small></div>
+      <input type="checkbox" class="switch" id="opt-jitter">
+    </label>
+  </div>
+
+  <p class="note">Handy laut stellen, Stummschalter aus und so hinlegen, dass du es von den Markierungen aus hörst. Gestoppt wird mit langem Druck auf „Stopp“.</p>
+</div>
+</div>
+
+<div class="dock wrap">
+  <p class="hint" id="hint" hidden></p>
+  <div class="actions">
+    <button class="btn secondary" id="test">Ton testen</button>
+    <button class="btn primary" id="go">Start</button>
+  </div>
+</div>
+
+<div class="stage" id="stage" hidden>
+  <div class="top"><span id="elapsed">0:00</span><span id="info">Leicht · 9 s</span></div>
+  <div class="badge" id="badge" hidden>Auto-Sperre am Handy ausschalten, sonst verstummt die Ansage</div>
+  <div class="center">
+    <div class="shape" id="shape" aria-hidden="true"></div>
+    <div class="word" id="word">3</div>
+  </div>
+  <div class="bottom">
+    <div class="track"><i id="bar"></i></div>
+    <button class="stop" id="stop"><span>Stopp</span></button>
+    <div class="stopnote" id="stopnote">Zum Beenden gedrückt halten</div>
+  </div>
+</div>
+
+<script>
+const COLORS = [
+  { key: "rot", say: "Rot", shape: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>' },
+  { key: "gelb", say: "Gelb", shape: '<svg viewBox="0 0 24 24"><path d="M12 2 23 21H1z" fill="currentColor"/></svg>' },
+  { key: "gruen", say: "Grün", shape: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2" fill="currentColor"/></svg>' },
+  { key: "blau", say: "Blau", shape: '<svg viewBox="0 0 24 24"><path d="M12 1 23 12 12 23 1 12z" fill="currentColor"/></svg>' }
+];
+const LEVELS = { 9: { name: "Leicht", words: "neun", rate: 1.0 }, 6: { name: "Mittel", words: "sechs", rate: 1.1 }, 3: { name: "Schwer", words: "drei", rate: 1.2 } };
+const NUM = ["", "Eins", "Zwei", "Drei"];
+const $ = id => document.getElementById(id);
+const stage = $("stage"), word = $("word"), shape = $("shape"), bar = $("bar"), hint = $("hint");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const settings = { level: 9, dur: 0, lead: 5, norepeat: true, jitter: false };
+try { Object.assign(settings, JSON.parse(localStorage.getItem("farbansage") || "{}")); } catch (e) {}
+function save() { try { localStorage.setItem("farbansage", JSON.stringify(settings)); } catch (e) {} }
+
+/* ---------- Speech ---------- */
+const hasSpeech = "speechSynthesis" in window;
+let voice = null, current = null, onstartWorks = false;
+function pickVoice() {
+  if (!hasSpeech) return;
+  const vs = speechSynthesis.getVoices();
+  voice = vs.find(v => v.lang === "de-DE" && v.localService) || vs.find(v => v.lang === "de-DE") || vs.find(v => /^de/i.test(v.lang)) || null;
+}
+if (hasSpeech) { pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); }
+
+/* Speaks text. If the engine has not started within 900 ms, it tries once more.
+   onStart receives the delay between the call and the audible start. */
+function speak(text, onStart) {
+  if (!hasSpeech) return;
+  const s = speechSynthesis;
+  if (s.speaking || s.pending) s.cancel();
+  s.resume();
+  const called = performance.now();
+  const make = () => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "de-DE";
+    if (voice) u.voice = voice;
+    u.rate = phase === "idle" ? 1.0 : LEVELS[settings.level].rate;
+    u.onstart = () => { onstartWorks = true; if (current === u) { started = true; onStart && onStart(performance.now() - called); } };
+    return u;
+  };
+  let started = false;
+  current = make();          // the reference also keeps Chrome from dropping the utterance
+  s.speak(current);
+  const first = current;
+  setTimeout(() => {
+    if (onstartWorks && !started && current === first && !document.hidden && (phase === "run" || phase === "lead" || phase === "lead-resume")) {
+      s.cancel(); s.resume();
+      current = make(); s.speak(current);
+    }
+  }, 900);
+}
+
+/* ---------- Hints for silent failures ---------- */
+const problems = new Map();
+function setProblem(key, msg) { msg ? problems.set(key, msg) : problems.delete(key); hint.hidden = !problems.size; hint.textContent = [...problems.values()].join(" "); }
+function checkVoice() {
+  if (!hasSpeech) setProblem("voice", "Dieser Browser hat keine Sprachausgabe. Probier Safari oder Chrome.");
+  else if (speechSynthesis.getVoices().length && !voice) setProblem("voice", "Keine deutsche Stimme gefunden, die Farben klingen deshalb womöglich englisch.");
+  else setProblem("voice", null);
+}
+
+/* ---------- Wake lock ---------- */
+const LOCK_MSG = "Dieser Browser kann den Bildschirm hier nicht wach halten. Stell die automatische Sperre am Handy für das Training auf „Nie“, sonst verstummt die Ansage.";
+let wakeLock = null, lockOk = null;
+async function lockScreen() {
+  if (wakeLock && !wakeLock.released) return;
+  try {
+    if (!("wakeLock" in navigator)) throw new Error("unsupported");
+    const lock = await navigator.wakeLock.request("screen");
+    if (phase === "idle") { lock.release().catch(() => {}); }    // stopped while waiting
+    else {
+      wakeLock = lock;
+      lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; if (phase !== "idle" && !document.hidden) lockScreen(); });
+    }
+    lockOk = true;
+  } catch (e) { lockOk = false; }
+  setProblem("lock", lockOk ? null : LOCK_MSG);
+  $("badge").hidden = lockOk !== false;
+}
+function releaseLock() { if (wakeLock) { const l = wakeLock; wakeLock = null; l.release().catch(() => {}); } }
+/* Check once on load so the warning is visible before Start */
+(async () => {
+  try {
+    if (!("wakeLock" in navigator)) throw 0;
+    if (document.featurePolicy?.allowsFeature && !document.featurePolicy.allowsFeature("screen-wake-lock")) throw 0;
+    const l = await navigator.wakeLock.request("screen");
+    await l.release();
+    lockOk = true;
+  } catch (e) { lockOk = false; setProblem("lock", LOCK_MSG); }
+})();
+
+/* ---------- Scheduler ---------- */
+let phase = "idle", timer = null, t0 = 0, leadLen = 0, runStart = 0, nextAt = 0, prevAt = 0, last = -1, total = 0, spokenCount = -1, hiddenAt = 0, pausedFrom = "", closedAt = -Infinity;
+
+function pickColor() {
+  let i;
+  do { i = Math.floor(Math.random() * COLORS.length); } while (settings.norepeat && i === last);
+  last = i;
+  return i;
+}
+function gap() {
+  const base = settings.level * 1000;
+  return settings.jitter ? base * (0.75 + Math.random() * 0.5) : base;
+}
+function fmt(ms) { const s = Math.ceil(ms / 1000 - 0.001); return Math.floor(s / 60) + ":" + String(Math.max(0, s) % 60).padStart(2, "0"); }
+
+function announce(now) {
+  const i = pickColor(), c = COLORS[i];
+  stage.dataset.c = c.key;
+  shape.innerHTML = c.shape;
+  word.textContent = c.say;
+  word.classList.remove("hit"); void word.offsetWidth; word.classList.add("hit");
+  total++;
+  prevAt = now; nextAt = now + gap();
+  /* Measure the beat from the moment the voice actually starts, not from the timer */
+  const myNext = nextAt;
+  speak(c.say, delay => {
+    if (phase === "run" && nextAt === myNext) { const d = Math.min(delay, 1500); prevAt += d; nextAt += d; }
+  });
+}
+
+function tick() {
+  if (phase === "paused" || phase === "idle") return;
+  const now = performance.now();
+  if (phase === "lead" || phase === "lead-resume") {
+    const left = Math.ceil((t0 - now) / 1000);
+    if (left !== spokenCount && left > 0) {
+      spokenCount = left;
+      word.textContent = left;
+      if (left <= 3) speak(NUM[left]);
+    }
+    bar.style.transform = "scaleX(" + (1 - Math.max(0, t0 - now) / leadLen) + ")";
+    if (now >= t0) {
+      if (phase === "lead") runStart = now;
+      phase = "run";
+      announce(now);
+    }
+    return;
+  }
+  const elapsed = now - runStart;
+  $("elapsed").textContent = settings.dur ? "noch " + fmt(settings.dur * 1000 - elapsed) : fmt(elapsed);
+  if (settings.dur && elapsed >= settings.dur * 1000) { finish(true); return; }
+  if (now >= nextAt) announce(now);
+  bar.style.transform = "scaleX(" + Math.min(1, Math.max(0, (now - prevAt) / (nextAt - prevAt))) + ")";
+}
+
+let openedAt = 0;
+function start() {
+  if (phase !== "idle" || performance.now() - closedAt < 600) return;
+  checkVoice();
+  total = 0; last = -1; spokenCount = -1;
+  leadLen = settings.lead * 1000;
+  phase = "lead"; t0 = performance.now() + leadLen;
+  const L = LEVELS[settings.level];
+  /* The first utterance happens inside the tap, which unlocks speech on iOS.
+     The long intro only fits before "Drei" with the 10 s lead. */
+  if (settings.lead === 10) speak(L.name + ". Alle " + L.words + " Sekunden.");
+  else if (settings.lead === 5) speak(L.name + ".");
+  delete stage.dataset.c; shape.innerHTML = ""; word.textContent = settings.lead;
+  $("elapsed").textContent = settings.dur ? "noch " + fmt(settings.dur * 1000) : "0:00";
+  $("info").textContent = L.name + " · " + settings.level + " s" + (settings.jitter ? " ±" : "");
+  $("stopnote").textContent = "Zum Beenden gedrückt halten";
+  $("badge").hidden = lockOk !== false;
+  const r = $("go").getBoundingClientRect();
+  stage.style.setProperty("--ox", (r.left + r.width / 2) + "px");
+  stage.style.setProperty("--oy", (r.top + r.height / 2) + "px");
+  stage.hidden = false;
+  openedAt = performance.now();
+  requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add("open")));
+  lockScreen();
+  timer = setInterval(tick, 50);
+  tick();
+  $("stop").focus({ preventScroll: true });
+}
+
+function finish(completed) {
+  if (phase === "idle") return;
+  const ran = phase === "lead" ? 0 : (phase === "paused" ? hiddenAt : performance.now()) - runStart;
+  const wasLead = phase === "lead";
+  phase = "idle";
+  closedAt = performance.now();
+  clearInterval(timer);
+  if (completed) speak("Ende. " + total + (total === 1 ? " Ansage." : " Ansagen."));
+  else if (hasSpeech) speechSynthesis.cancel();
+  stage.classList.remove("open");
+  setTimeout(() => { if (phase === "idle") stage.hidden = true; }, reduceMotion ? 220 : 540);
+  releaseLock();
+  if (!wasLead && total) {
+    $("last").innerHTML = "<strong>" + (completed ? "Runde geschafft" : "Runde gestoppt") + "</strong> · " + fmt(ran) + " · " + total + (total === 1 ? " Ansage" : " Ansagen");
+    $("last").hidden = false;
+  }
+  $("go").focus({ preventScroll: true });
+}
+
+/* Hidden tab or locked screen: pause, then count back in for 3 s on return */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && phase !== "idle" && phase !== "paused") {
+    hiddenAt = performance.now();
+    pausedFrom = phase;
+    phase = "paused";
+    if (hasSpeech) speechSynthesis.cancel();
+  } else if (!document.hidden && phase === "paused") {
+    const now = performance.now();
+    /* the round clock does not count the time away or the 3 s count-back */
+    if (pausedFrom !== "lead") runStart += now - hiddenAt + 3000;
+    phase = pausedFrom === "lead" ? "lead" : "lead-resume";
+    t0 = now + 3000; leadLen = 3000; spokenCount = -1;
+    delete stage.dataset.c; shape.innerHTML = "";
+    lockScreen();
+  }
+});
+
+/* ---------- Stop: press and hold ---------- */
+const stopBtn = $("stop");
+let holdTimer = null;
+function holdStart(e) {
+  if (e.button > 0) return;
+  e.preventDefault();
+  stopBtn.setPointerCapture?.(e.pointerId);
+  stopBtn.classList.add("holding");
+  holdTimer = setTimeout(() => { holdEnd(); finish(false); }, 600);
+}
+function holdEnd() {
+  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+  stopBtn.classList.remove("holding");
+}
+stopBtn.addEventListener("pointerdown", holdStart);
+stopBtn.addEventListener("pointerup", () => { if (holdTimer) $("stopnote").textContent = "Länger gedrückt halten"; holdEnd(); });
+stopBtn.addEventListener("pointercancel", holdEnd);
+stopBtn.addEventListener("contextmenu", e => e.preventDefault());
+/* Keyboard and screen readers: a click without a pointer stops at once */
+stopBtn.addEventListener("click", e => { if (e.detail === 0 && performance.now() - openedAt > 600) finish(false); });
+
+/* ---------- Controls ---------- */
+function bindSeg(id, key) {
+  const seg = $(id), btns = [...seg.querySelectorAll("button")];
+  const set = (v, persist) => {
+    const idx = Math.max(0, btns.findIndex(b => Number(b.dataset.v) === Number(v)));
+    btns.forEach((b, i) => { b.setAttribute("aria-checked", i === idx); b.tabIndex = i === idx ? 0 : -1; });
+    seg.style.setProperty("--i", idx);
+    settings[key] = Number(btns[idx].dataset.v);
+    if (persist) save();
+  };
+  btns.forEach(b => b.addEventListener("click", () => set(b.dataset.v, true)));
+  seg.addEventListener("keydown", e => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const cur = btns.findIndex(b => b.getAttribute("aria-checked") === "true");
+    const n = (cur + d + btns.length) % btns.length;
+    set(btns[n].dataset.v, true); btns[n].focus();
+  });
+  set(settings[key], false);
+}
+bindSeg("seg-level", "level");
+bindSeg("seg-dur", "dur");
+bindSeg("seg-lead", "lead");
+
+for (const [id, key] of [["opt-norepeat", "norepeat"], ["opt-jitter", "jitter"]]) {
+  const el = $(id);
+  el.checked = !!settings[key];
+  el.addEventListener("change", () => { settings[key] = el.checked; save(); });
+}
+
+document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { checkVoice(); speak(COLORS[b.dataset.i].say); }));
+$("go").addEventListener("click", start);
+$("test").addEventListener("click", () => { checkVoice(); speak("Rot. Gelb. Grün. Blau."); });
+document.addEventListener("keydown", e => {
+  if (phase !== "idle") {
+    if (e.key === "Escape" || e.code === "Space") { e.preventDefault(); if (performance.now() - openedAt > 600) finish(false); }
+  } else if (e.code === "Space" && e.target === document.body) { e.preventDefault(); start(); }
+});
+</script>
