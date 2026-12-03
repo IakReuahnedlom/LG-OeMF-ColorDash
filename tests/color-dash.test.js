@@ -335,3 +335,29 @@ test("Wiederholung eines verschluckten Worts nur bei Farben, nicht im Countdown"
   assert.deepEqual(counts, [1, 1, 1], texts.join(","));
   await page.close();
 });
+
+test("Branding: Vereinslogo oben, Start-Knopf in Vereinsorange", async () => {
+  const page = await openApp();
+  const r = await page.evaluate(() => {
+    const logo = document.querySelector("header img.logo");
+    const go = getComputedStyle(document.getElementById("go"));
+    return { alt: logo && logo.alt, loaded: logo && logo.naturalWidth > 0, bg: go.backgroundColor, fg: go.color };
+  });
+  assert.equal(r.alt, "LG Oerather Mühlenfeld e.V.");
+  assert.ok(r.loaded, "Logo lädt nicht");
+  assert.equal(r.bg, "rgb(255, 143, 54)");
+  assert.equal(r.fg, "rgb(1, 0, 0)");
+  await page.close();
+});
+
+test("Branding: Vorlauf zeigt den Verlauf aus dem Logo", async () => {
+  const page = await openApp({ lead: 5 });
+  await page.click("#go");
+  await page.clock.runFor(1000);
+  const bgImg = await page.evaluate(() => getComputedStyle(document.getElementById("stage")).backgroundImage);
+  assert.match(bgImg, /gradient/);
+  await page.clock.runFor(4500);
+  const colored = await page.evaluate(() => getComputedStyle(document.getElementById("stage")).backgroundImage);
+  assert.equal(colored, "none", "Signalfarben dürfen keinen Verlauf haben");
+  await page.close();
+});
