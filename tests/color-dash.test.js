@@ -380,3 +380,18 @@ test("Kein Dark Mode: auch bei dunklem Handy weiße Seite, Logo ohne Kachel", as
     await page.close();
   }
 });
+
+test("Kopf: Logo und Überschrift stehen mittig", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 760 } });
+  await page.goto(PAGE);
+  const r = await page.evaluate(() => {
+    const mid = el => { const b = el.getBoundingClientRect(); return b.left + b.width / 2; };
+    const h1 = document.querySelector("header h1");
+    const range = document.createRange(); range.selectNodeContents(h1);
+    const t = range.getBoundingClientRect();
+    return { page: mid(document.querySelector("header")), logo: mid(document.querySelector("header img.logo")), title: t.left + t.width / 2 };
+  });
+  assert.ok(Math.abs(r.logo - r.page) < 2, `Logo ${r.logo} vs ${r.page}`);
+  assert.ok(Math.abs(r.title - r.page) < 2, `Titel ${r.title} vs ${r.page}`);
+  await page.close();
+});
