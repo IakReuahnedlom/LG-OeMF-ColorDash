@@ -361,3 +361,22 @@ test("Branding: Vorlauf zeigt den Verlauf aus dem Logo", async () => {
   assert.equal(colored, "none", "Signalfarben dürfen keinen Verlauf haben");
   await page.close();
 });
+
+test("Kein Dark Mode: auch bei dunklem Handy weiße Seite, Logo ohne Kachel", async () => {
+  for (const scheme of ["dark", "light"]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 760 }, colorScheme: scheme });
+    await page.goto(PAGE);
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    const r = await page.evaluate(() => {
+      const cs = el => getComputedStyle(el);
+      const logo = document.querySelector("header img.logo");
+      return { body: cs(document.body).backgroundColor, fg: cs(document.body).color,
+               logoBg: cs(logo).backgroundColor, logoPad: cs(logo).paddingTop };
+    });
+    assert.equal(r.body, "rgb(255, 255, 255)", scheme);
+    assert.equal(r.fg, "rgb(28, 28, 30)", scheme);
+    assert.equal(r.logoBg, "rgba(0, 0, 0, 0)", scheme);
+    assert.equal(r.logoPad, "0px", scheme);
+    await page.close();
+  }
+});

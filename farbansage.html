@@ -1,5 +1,6 @@
 <title>LG OeMF | Color Dash</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="color-scheme" content="light only">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
@@ -7,15 +8,17 @@
 /* Branding: LG Oerather Mühlenfeld (lg-oemf.de): orange #FF8F36 with near-black text, logo gradient black > red > orange > yellow.
    The four signal colors stay untouched, they must match the cones.
    Layout: settings sheet with a sticky translucent Start bar; while running, the color stage grows out of the Start button and fills the screen. */
+/* Light only, like lg-oemf.de: white page so the logo sits on the white it was drawn on. */
 :root {
-  --bg: #f4f4f5;
-  --surface: #ffffff;
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f4f4f5;
   --fill: rgba(118, 118, 128, 0.12);
   --thumb: #ffffff;
   --fg: #1c1c1e;
   --muted: #6c6c70;
   --line: rgba(60, 60, 67, 0.18);
-  --bar: rgba(244, 244, 245, 0.72);
+  --bar: rgba(255, 255, 255, 0.78);
   --rot: #e5372b;
   --gelb: #f7c600;
   --gruen: #1e9e4f;
@@ -23,25 +26,12 @@
   --go: #ff8f36;
   --go-fg: #010000;
   --brand-grad: linear-gradient(160deg, #000000 0%, #1a0000 30%, #8a0000 62%, #e60000 80%, #ff8f36 92%, #f7e000 100%);
-  --logo-bg: transparent;
   --font-brand: "Anton", "Impact", "Haettenschweiler", "Arial Narrow Bold", sans-serif;
   --warn-bg: #fff4d6;
   --warn-fg: #6b4e00;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
   --spring: cubic-bezier(0.32, 0.72, 0, 1);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #000000; --surface: #1c1c1e; --fill: rgba(118, 118, 128, 0.24); --thumb: #636366;
-    --fg: #f2f2f7; --muted: #98989f; --line: rgba(84, 84, 88, 0.6); --bar: rgba(0, 0, 0, 0.7);
-    --warn-bg: #3a2f0b; --warn-fg: #ffd970; --logo-bg: #ffffff; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #000000; --surface: #1c1c1e; --fill: rgba(118, 118, 128, 0.24); --thumb: #636366;
-  --fg: #f2f2f7; --muted: #98989f; --line: rgba(84, 84, 88, 0.6); --bar: rgba(0, 0, 0, 0.7);
-  --warn-bg: #3a2f0b; --warn-fg: #ffd970; --logo-bg: #ffffff; color-scheme: dark;
 }
 [hidden] { display: none !important; }
 html, body { min-height: 100%; }
@@ -51,9 +41,7 @@ body {
 }
 .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .app { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; padding-block: 20px 24px; }
-.logo { display: block; width: min(220px, 60vw); height: auto; background: var(--logo-bg); border-radius: 14px; margin-bottom: 10px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo { padding: 10px 12px; } }
-:root[data-theme="dark"] .logo { padding: 10px 12px; }
+.logo { display: block; width: min(220px, 60vw); height: auto; margin-bottom: 10px; }
 h1 { font: 400 2.75rem/1 var(--font-brand); letter-spacing: 0.01em; text-transform: uppercase; margin: 0; }
 .lead { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
 
