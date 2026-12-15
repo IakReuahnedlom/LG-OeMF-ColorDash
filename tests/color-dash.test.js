@@ -24,6 +24,15 @@ function speechMock() {
   };
   Object.defineProperty(window, "speechSynthesis", { value: fake, configurable: true });
   window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  /* Web Audio mock: records the keep-alive tone that holds a Bluetooth link awake */
+  window.__ctx = [];
+  window.AudioContext = class {
+    constructor() { this.state = "running"; this.destination = {}; this.osc = null; this.gain = null; window.__ctx.push(this); }
+    createOscillator() { const ctx = this; return this.osc = { frequency: { value: 440 }, started: false, connect(n) { return n; }, start() { this.started = true; } }; }
+    createGain() { return this.gain = { gain: { value: 1 }, connect(n) { return n; } }; }
+    resume() { this.state = "running"; return Promise.resolve(); }
+    suspend() { this.state = "suspended"; return Promise.resolve(); }
+  };
   try { localStorage.clear(); } catch (e) {}
 }
 
@@ -393,5 +402,49 @@ test("Kopf: Logo und Überschrift stehen mittig", async () => {
   });
   assert.ok(Math.abs(r.logo - r.page) < 2, `Logo ${r.logo} vs ${r.page}`);
   assert.ok(Math.abs(r.title - r.page) < 2, `Titel ${r.title} vs ${r.page}`);
+  await page.close();
+});
+
+const tone = page => page.evaluate(() => {
+  const c = window.__ctx[0];
+  return c ? { n: window.__ctx.length, state: c.state, started: !!(c.osc && c.osc.started), hz: c.osc && c.osc.frequency.value, gain: c.gain && c.gain.gain.value } : null;
+});
+
+test("Bluetooth: unhörbarer Ton hält die Verbindung von Start bis nach dem Ende wach", async () => {
+  const page = await openApp({ level: 3, lead: 3 });
+  assert.equal(await tone(page), null, "vor dem Start läuft nichts");
+  await page.click("#go");
+  let t = await tone(page);
+  assert.equal(t.state, "running"); assert.ok(t.started);
+  assert.ok(t.hz <= 40, "so tief, dass man ihn nicht hört");
+  assert.ok(t.gain > 0 && t.gain <= 0.005, "leise, aber kein digitales Nichts");
+  await page.clock.runFor(30000);
+  t = await tone(page);
+  assert.equal(t.state, "running", "läuft auch zwischen den Ansagen");
+  await holdStop(page, 900);
+  await page.clock.runFor(1000);
+  assert.equal((await tone(page)).state, "running", "Ende-Ansage kommt noch durch");
+  await page.clock.runFor(5000);
+  assert.equal((await tone(page)).state, "suspended", "danach Ruhe für den Akku");
+  await page.click("#go");
+  t = await tone(page);
+  assert.equal(t.n, 1, "derselbe Ton wird wiederverwendet");
+  assert.equal(t.state, "running");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("Bluetooth: Ton testen wartet kurz, bis die Verbindung wach ist", async () => {
+  const page = await openApp();
+  await page.click("#test");
+  const text = "Rot. Gelb. Grün. Blau.";
+  assert.equal((await said(page)).filter(s => s.text === text).length, 0, "nicht sofort, sonst wird der Anfang verschluckt");
+  assert.equal((await tone(page)).state, "running");
+  await page.clock.runFor(1000);
+  assert.equal((await said(page)).filter(s => s.text === text).length, 1);
+  await page.clock.runFor(2000);
+  await page.click("#test");      // Verbindung ist jetzt wach: sofort sprechen
+  assert.equal((await said(page)).filter(s => s.text === text).length, 2);
+  assert.deepEqual(page.errors, []);
   await page.close();
 });

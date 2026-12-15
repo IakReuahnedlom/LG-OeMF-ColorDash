@@ -278,6 +278,42 @@ function speak(text, onStart) {
   }, 900);
 }
 
+/* ---------- Bluetooth keep-alive ----------
+   Bluetooth speakers and the phone's audio path drop into standby after a few seconds of silence.
+   Waking up takes 0.3 to 1.5 s, longer than a short word like "Rot", so the word got clipped or lost.
+   A 30 Hz tone at about -50 dB is inaudible but keeps the link awake for the whole round.
+   It has to start inside a tap, and it mixes with music that is already playing. */
+const keep = {
+  ctx: null, off: 0, since: -Infinity,
+  on() {                       /* returns how long the link may still need to wake up */
+    clearTimeout(this.off);
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return 0;
+    try {
+      if (!this.ctx) {
+        this.ctx = new AC();
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.frequency.value = 30; g.gain.value = 0.003;
+        o.connect(g).connect(this.ctx.destination); o.start();
+        this.since = performance.now();
+      } else if (this.ctx.state !== "running") { this.ctx.resume(); this.since = performance.now(); }
+    } catch (e) { return 0; }
+    return Math.max(0, this.since + 800 - performance.now());
+  },
+  later(ms) {                  /* rest for the battery once nothing more is said */
+    clearTimeout(this.off);
+    this.off = setTimeout(() => { if (phase === "idle" && this.ctx) this.ctx.suspend().catch(() => {}); }, ms);
+  }
+};
+/* Test sounds: wake the link first, the empty utterance keeps the tap as the iOS speech unlock */
+function speakSoon(text) {
+  checkVoice();
+  const wait = keep.on(); keep.later(10000);
+  if (!wait) return speak(text);
+  speak("");
+  setTimeout(() => { if (phase === "idle") speak(text); }, wait);
+}
+
 /* ---------- Hints for silent failures ---------- */
 const problems = new Map();
 function setProblem(key, msg) { msg ? problems.set(key, msg) : problems.delete(key); hint.hidden = !problems.size; hint.textContent = [...problems.values()].join(" "); }
@@ -375,6 +411,7 @@ let openedAt = 0;
 function start() {
   if (phase !== "idle" || performance.now() - closedAt < 600) return;
   checkVoice();
+  keep.on();                   /* the lead-in gives the link time to wake before the first word */
   total = 0; last = -1; spokenCount = -1;
   leadLen = settings.lead * 1000;
   phase = "lead"; t0 = performance.now() + leadLen;
@@ -411,6 +448,7 @@ function finish(completed) {
   $("app").inert = false; document.querySelector(".dock").inert = false;
   if (completed) speak("Ende. " + total + (total === 1 ? " Ansage." : " Ansagen."));
   else if (hasSpeech) speechSynthesis.cancel();
+  keep.later(4000);
   stage.classList.remove("open");
   setTimeout(() => { if (phase === "idle") stage.hidden = true; }, reduceMotion ? 220 : 540);
   releaseLock();
@@ -494,9 +532,9 @@ for (const [id, key] of [["opt-norepeat", "norepeat"], ["opt-jitter", "jitter"]]
   el.addEventListener("change", () => { settings[key] = el.checked; save(); });
 }
 
-document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { checkVoice(); speak(COLORS[b.dataset.i].say); }));
+document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => speakSoon(COLORS[b.dataset.i].say)));
 $("go").addEventListener("click", start);
-$("test").addEventListener("click", () => { checkVoice(); speak("Rot. Gelb. Grün. Blau."); });
+$("test").addEventListener("click", () => speakSoon("Rot. Gelb. Grün. Blau."));
 document.addEventListener("keydown", e => {
   if (e.repeat) return;
   if (phase !== "idle") {
