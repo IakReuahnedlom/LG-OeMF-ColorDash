@@ -1,0 +1,12 @@
+{
+  "name": "lg-oemf-colordash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Color Dash der LG Oerather Mühlenfeld: Farbansage per Stimme fürs Hütchen-Training",
+  "scripts": {
+    "test": "node --test tests/color-dash.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

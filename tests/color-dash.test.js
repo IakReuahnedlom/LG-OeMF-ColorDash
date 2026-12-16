@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-const PAGE = "file://" + path.resolve(__dirname, "..", "farbansage.html");
+const PAGE = "file://" + path.resolve(__dirname, "..", "index.html");
 const COLORS = ["Rot", "Gelb", "Grün", "Blau"];
 let browser;
 
