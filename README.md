@@ -8,7 +8,7 @@ Die ganze App steckt in einer einzigen Datei, `index.html`. Sie läuft im Browse
 
 ## Funktionen
 
-- Schwierigkeit: leicht alle 9 s, mittel alle 6 s, schwer alle 3 s
+- Schwierigkeit: leicht alle 7 s, mittel alle 5 s, schwer alle 3 s
 - Dauer: endlos, 1, 2 oder 5 Minuten
 - Vorlauf von 3, 5 oder 10 Sekunden bis zur ersten Farbe
 - Optional keine Farbe zweimal hintereinander und ein unregelmäßiger Takt

@@ -68,7 +68,7 @@ async function holdStop(page, ms) {
   await page.mouse.up();
 }
 
-for (const [level, secs] of [[9, 9], [6, 6], [3, 3]]) {
+for (const [level, secs] of [[7, 7], [5, 5], [3, 3]]) {
   test(`Stufe ${secs} s: Farben kommen exakt alle ${secs} Sekunden`, async () => {
     const page = await openApp({ level, lead: 3 });
     await page.click("#go");
@@ -105,7 +105,7 @@ test("Mit Wiederholung erlaubt kommen auch Doppelte vor", async () => {
 });
 
 test("Endlos läuft 30 Minuten weiter, bis gestoppt wird", async () => {
-  const page = await openApp({ level: 9, lead: 3 });
+  const page = await openApp({ level: 7, lead: 3 });
   await page.click("#go");
   await page.clock.runFor(30 * 60 * 1000);
   assert.ok(await stageOpen(page));
@@ -114,18 +114,18 @@ test("Endlos läuft 30 Minuten weiter, bis gestoppt wird", async () => {
 });
 
 test("Unregelmäßiger Takt bleibt im Bereich ±25 %", async () => {
-  const page = await openApp({ level: 6, lead: 3, jitter: true });
+  const page = await openApp({ level: 5, lead: 3, jitter: true });
   await page.click("#go");
-  await page.clock.runFor(3000 + 6000 * 60);
+  await page.clock.runFor(3000 + 5000 * 60);
   const calls = await colorCalls(page);
   const gaps = calls.slice(1).map((c, i) => c.t - calls[i].t);
-  assert.ok(gaps.every(g => g >= 4450 && g <= 7550), "Abstände außerhalb: " + gaps.join(","));
+  assert.ok(gaps.every(g => g >= 3700 && g <= 6300), "Abstände außerhalb: " + gaps.join(","));
   assert.ok(new Set(gaps.map(g => Math.round(g / 100))).size > 3, "Takt schwankt nicht");
   await page.close();
 });
 
 test("Vorlauf: Drei, Zwei, Eins vor der ersten Farbe", async () => {
-  const page = await openApp({ level: 9, lead: 3 });
+  const page = await openApp({ level: 7, lead: 3 });
   await page.click("#go");
   await page.clock.runFor(3200);
   const texts = (await said(page)).map(s => s.text);
@@ -135,11 +135,11 @@ test("Vorlauf: Drei, Zwei, Eins vor der ersten Farbe", async () => {
 });
 
 test("Vorlauf 10 s: Ansage der Stufe, dann Countdown", async () => {
-  const page = await openApp({ level: 6, lead: 10 });
+  const page = await openApp({ level: 5, lead: 10 });
   await page.click("#go");
   await page.clock.runFor(10200);
   const s = await said(page);
-  assert.equal(s[0].text, "Mittel. Alle sechs Sekunden.");
+  assert.equal(s[0].text, "Mittel. Alle fünf Sekunden.");
   const drei = s.find(x => x.text === "Drei");
   assert.ok(drei.t - s[0].t >= 6000, "Countdown schneidet die Ansage ab");
   await page.close();
@@ -190,16 +190,16 @@ test("Nach dem Stoppen kommen keine Farben mehr", async () => {
 });
 
 test("1 Minute: endet mit „Ende. N Ansagen.“", async () => {
-  const page = await openApp({ level: 6, lead: 3, dur: 60 });
+  const page = await openApp({ level: 5, lead: 3, dur: 60 });
   await page.click("#go");
   await page.clock.runFor(3000 + 60000 + 1000);
   const s = await said(page);
   const n = s.filter(x => COLORS.includes(x.text)).length;
   assert.equal(s.at(-1).text, `Ende. ${n} Ansagen.`);
-  assert.equal(n, 10);
+  assert.equal(n, 12);
   await page.clock.runFor(1000);
   assert.equal(await stageOpen(page), false);
-  assert.match(await page.textContent("#last"), /Runde geschafft · 1:00 · 10 Ansagen/);
+  assert.match(await page.textContent("#last"), /Runde geschafft · 1:00 · 12 Ansagen/);
   await page.close();
 });
 
@@ -220,7 +220,7 @@ test("Verdeckter Tab: Pause, keine Ansagen, dann 3 s Wieder-Einzählen", async (
 });
 
 test("Pause zählt nicht zur Rundendauer", async () => {
-  const page = await openApp({ level: 6, lead: 3, dur: 60 });
+  const page = await openApp({ level: 5, lead: 3, dur: 60 });
   await page.click("#go");
   await page.clock.runFor(3000 + 30000);
   await setHidden(page, true);
@@ -301,7 +301,7 @@ test("Während der Runde sind die Einstellungen nicht erreichbar (inert)", async
 });
 
 test("Zweimal verdeckt beim Wieder-Einzählen: Uhr läuft nicht rückwärts", async () => {
-  const page = await openApp({ level: 9, lead: 3 });
+  const page = await openApp({ level: 7, lead: 3 });
   await page.click("#go");
   await page.clock.runFor(3000 + 20000);
   const elapsed = () => page.evaluate(() => performance.now() - runStart);
@@ -327,7 +327,7 @@ test("Gehaltene Leertaste (Tastenwiederholung) stoppt nicht", async () => {
 });
 
 test("Wiederholung eines verschluckten Worts nur bei Farben, nicht im Countdown", async () => {
-  const page = await openApp({ level: 9, lead: 10 });
+  const page = await openApp({ level: 7, lead: 10 });
   await page.evaluate(() => {
     window.__drop = true;
     const orig = speechSynthesis.speak;
@@ -448,3 +448,29 @@ test("Bluetooth: Ton testen wartet kurz, bis die Verbindung wach ist", async () 
   assert.deepEqual(page.errors, []);
   await page.close();
 });
+
+test("Stufen: Leicht 7 s, Mittel 5 s, Schwer 3 s", async () => {
+  const page = await openApp();
+  const labels = await page.$$eval("#seg-level button", bs => bs.map(b => b.innerText.replace(/\s+/g, " ").trim()));
+  assert.deepEqual(labels, ["Leicht alle 7 s", "Mittel alle 5 s", "Schwer alle 3 s"]);
+  await page.close();
+});
+
+for (const [old, now] of [[9, 7], [6, 5], [42, 7]]) {
+  test(`Alte gespeicherte Stufe ${old} wird zu ${now} s`, async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 760 } });
+    const errors = []; page.on("pageerror", e => errors.push(e.message));
+    await page.clock.install({ time: 0 });
+    await page.addInitScript(speechMock);
+    await page.addInitScript(l => localStorage.setItem("farbansage", JSON.stringify({ level: l, lead: 3 })), old);
+    await page.goto(PAGE);
+    assert.equal(await page.getAttribute("#lv-" + now, "aria-checked"), "true");
+    await page.click("#go");
+    await page.clock.runFor(3000 + now * 1000 + 100);
+    const calls = await colorCalls(page);
+    assert.equal(calls.length, 2);
+    assert.ok(Math.abs(calls[1].t - calls[0].t - now * 1000) <= 60);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+}

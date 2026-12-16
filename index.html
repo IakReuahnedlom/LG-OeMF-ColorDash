@@ -159,8 +159,8 @@ button:focus-visible, .switch:focus-visible { outline: 3px solid var(--blau); ou
     <div class="label" id="l-level">Schwierigkeit</div>
     <div class="seg" id="seg-level" role="radiogroup" aria-labelledby="l-level" style="--n:3;--i:0">
       <i class="thumb"></i>
-      <button id="lv-9" role="radio" data-v="9"><strong>Leicht</strong><span>alle 9 s</span></button>
-      <button id="lv-6" role="radio" data-v="6"><strong>Mittel</strong><span>alle 6 s</span></button>
+      <button id="lv-7" role="radio" data-v="7"><strong>Leicht</strong><span>alle 7 s</span></button>
+      <button id="lv-5" role="radio" data-v="5"><strong>Mittel</strong><span>alle 5 s</span></button>
       <button id="lv-3" role="radio" data-v="3"><strong>Schwer</strong><span>alle 3 s</span></button>
     </div>
   </div>
@@ -210,7 +210,7 @@ button:focus-visible, .switch:focus-visible { outline: 3px solid var(--blau); ou
 </div>
 
 <div class="stage" id="stage" hidden>
-  <div class="top"><span id="elapsed">0:00</span><span id="info">Leicht · 9 s</span></div>
+  <div class="top"><span id="elapsed">0:00</span><span id="info">Leicht · 7 s</span></div>
   <div class="badge" id="badge" hidden>Auto-Sperre am Handy ausschalten, sonst verstummt die Ansage</div>
   <div class="center">
     <div class="shape" id="shape" aria-hidden="true"></div>
@@ -230,14 +230,16 @@ const COLORS = [
   { key: "gruen", say: "Grün", shape: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2" fill="currentColor"/></svg>' },
   { key: "blau", say: "Blau", shape: '<svg viewBox="0 0 24 24"><path d="M12 1 23 12 12 23 1 12z" fill="currentColor"/></svg>' }
 ];
-const LEVELS = { 9: { name: "Leicht", words: "neun", rate: 1.0 }, 6: { name: "Mittel", words: "sechs", rate: 1.1 }, 3: { name: "Schwer", words: "drei", rate: 1.2 } };
+const LEVELS = { 7: { name: "Leicht", words: "sieben", rate: 1.0 }, 5: { name: "Mittel", words: "fünf", rate: 1.1 }, 3: { name: "Schwer", words: "drei", rate: 1.2 } };
 const NUM = ["", "Eins", "Zwei", "Drei"];
 const $ = id => document.getElementById(id);
 const stage = $("stage"), word = $("word"), shape = $("shape"), bar = $("bar"), hint = $("hint");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const settings = { level: 9, dur: 0, lead: 5, norepeat: true, jitter: false };
+const settings = { level: 7, dur: 0, lead: 5, norepeat: true, jitter: false };
 try { Object.assign(settings, JSON.parse(localStorage.getItem("farbansage") || "{}")); } catch (e) {}
+/* Until December 2026 the levels were 9 and 6 s: carry a stored choice over to the same level */
+settings.level = { 9: 7, 6: 5 }[settings.level] || (LEVELS[settings.level] ? settings.level : 7);
 function save() { try { localStorage.setItem("farbansage", JSON.stringify(settings)); } catch (e) {} }
 
 /* ---------- Speech ---------- */
