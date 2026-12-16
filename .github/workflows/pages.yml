@@ -26,12 +26,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
 
-  deploy:
+  # Upload and deploy sit in separate jobs, as in GitHub's own template:
+  # in one job the deploy step sometimes asks for the upload before GitHub lists it.
+  build:
     needs: test
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Nur die App veröffentlichen
@@ -40,5 +39,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
