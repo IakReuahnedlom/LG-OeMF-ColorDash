@@ -2,6 +2,8 @@
 
 Reaktionstraining für die LG Oerather Mühlenfeld e.V.: Eine Stimme ruft zufällig eine der vier Farben Rot, Gelb, Grün oder Blau. Wer trainiert, läuft zur passenden Markierung, zum Hütchen oder Pod.
 
+Online: https://iakreuahnedlom.github.io/LG-OeMF-ColorDash/ (Groß- und Kleinschreibung beachten)
+
 Die ganze App steckt in einer einzigen Datei, `index.html`. Sie läuft im Browser am Handy, ohne Installation und ohne Server.
 
 ## Funktionen
@@ -23,3 +25,7 @@ npm install
 npx playwright install chromium
 npm test
 ```
+
+## Veröffentlichen
+
+Jeder Push auf `main` startet die Tests. Sind sie grün, geht `index.html` automatisch auf GitHub Pages.
